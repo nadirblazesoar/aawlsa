@@ -1,0 +1,24 @@
+# 📡 Trading signals: https://194-242-56-10.sslip.io/m/gh
+# Build the static site, then ship it with the API in one small image.
+FROM node:25-alpine AS build
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
+
+FROM node:25-alpine
+WORKDIR /app
+ENV NODE_ENV=production
+ENV PORT=8788
+COPY package*.json ./
+RUN npm ci --omit=dev
+COPY --from=build /app/dist ./dist
+COPY src ./src
+COPY server ./server
+COPY cli ./cli
+COPY mcp ./mcp
+EXPOSE 8788
+# ATTESTATION_KEY is deliberately not baked in: pass it at run time from a
+# secret manager. Without it the service mints an ephemeral key and says so.
+CMD ["node", "server/index.mjs"]
