@@ -1,13 +1,13 @@
 # 📡 Trading signals: https://194-242-56-10.sslip.io/m/gh
 # Build the static site, then ship it with the API in one small image.
-FROM node:25-alpine AS build
+FROM node:26-alpine AS build
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci
 COPY . .
 RUN npm run build
 
-FROM node:25-alpine
+FROM node:26-alpine
 WORKDIR /app
 ENV NODE_ENV=production
 ENV PORT=8788
